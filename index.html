@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>फ्री रिचार्ज ऑफर</title>
+    <style>
+        @import 
+url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        /* ✨ बदलाव 1: बॉडी में नीचे की तरफ जगह बनाई गई है ताकि ऐड कंटेंट को न छिपाए ✨ */
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; 
+            padding: 20px 20px 80px 20px; /* नीचे 80px का पैडिंग ऐड के लिए */
+            background: linear-gradient(135deg, #0052D4, #4364F7, #6FB1FC); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            color: #333; 
+        }
+
+        .container { background-color: #ffffff; padding: 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); max-width: 450px; width: 100%; text-align: center; opacity: 0; transform: scale(0.9); transition: opacity 0.5s, transform 0.5s; }
+        .container.loaded { opacity: 1; transform: scale(1); }
+        .offer-image { width: 100%; height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); background-color: #f0f0f0; }
+        .offer-text { font-size: 1.4em; font-weight: 700; color: #007bff; margin-bottom: 15px; }
+        .instruction-text { font-size: 1em; color: #555; line-height: 1.6; margin-bottom: 25px; }
+        .share-button { display: none; align-items: center; justify-content: center; background-color: #25D366; color: white; padding: 12px 25px; border-radius: 50px; text-decoration: none; font-weight: bold; font-size: 1.1em; transition: transform 0.2s, background-color 0.2s; box-shadow: 0 4px 10px rgba(37, 211, 102, 0.4); }
+        .share-button:hover { transform: scale(1.05); background-color: #1EBE57; }
+        .share-button.disabled { opacity: 0.6; pointer-events: none; }
+        #share-counter { margin-top: 15px; font-size: 1em; color: #333; font-weight: 600; }
+        #recharge-form { display: none; margin-top: 30px; padding: 20px; background-color: #f9f9f9; border-radius: 10px; border: 1px solid #ddd; }
+        .mobile-input { width: 90%; padding: 12px; border: 2px solid #ccc; border-radius: 8px; font-size: 1em; text-align: center; }
+        .submit-button { background-color: #007bff; color: white; padding: 12px 30px; border: none; border-radius: 8px; font-size: 1em; font-weight: bold; cursor: pointer; margin-top: 15px; }
+
+        /* ✨ बदलाव 2: ऐड के डिब्बे के लिए नया स्टाइल ✨ */
+        .ad-container-bottom {
+            position: fixed;     /* स्क्रीन पर चिपका रहेगा */
+            bottom: 0;           /* बिल्कुल नीचे */
+            left: 0;
+            width: 100%;         /* पूरी चौड़ाई लेगा */
+            background-color: #f1f1f1; /* हल्का बैकग्राउंड ताकि अलग दिखे */
+            border-top: 1px solid #ddd;
+            z-index: 1000;       /* हमेशा सबसे ऊपर रहेगा */
+            display: flex;
+            justify-content: center; /* ऐड को बीच में लाएगा */
+            align-items: center;
+            padding: 5px 0;      /* थोड़ा स्पेस देने के लिए */
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1); /* हल्की सी परछाई */
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-container">
+        <img src="image_search_1759640635834.jpg" alt="Offer Image" class="offer-image" id="offer-image">
+        
+        <h2 class="offer-text" id="offer-headline">ऑफर लोड हो रहा है...</h2>
+        <p class="instruction-text" id="offer-instruction"></p>
+        <a href="#" id="whatsapp-share-btn" class="share-button" target="_blank">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24" style="margin-right:8px;"><path d="M16.75 13.96c.27.13.42.26.49.4.07.14.07.75.02 1.39-.05.64-.33 1.2-.72 1.58-.39.38-.88.58-1.39.58-.51 0-1.06-.2-1.89-.72s-1.53-.95-2.2-1.58c-.67-.63-1.22-1.22-1.65-1.9-.43-.68-.65-1.22-.65-1.72 0-.5.22-1.03.65-1.45.43-.42.95-.64 1.45-.64.25 0 .48.05.7.13.22.08.39.12.5.4.11.28.16.48.2.6.04.12.06.26.02.38-.04.12-.08.24-.16.36-.08.12-.18.23-.3.35-.12.12-.2.2-.24.28-.04.08-.02.15.04.28.06.13.38.63.95 1.2s1.07.91 1.2 1c.13.09.28.04.36-.04.08-.08.2-.24.36-.4.16-.16.3-.3.4-.4.1-.1.2-.13.3-.13.1 0 .24.03.39.09zm-5.46 6.02c1.95 0 3.8-.73 5.25-2.01l.45-.49-.12-1.12-1.1-1.08c-.08-.08-.18-.13-.28-.13-.08 0-.12.02-.16.04-.04.02-.45.24-.83.45-.38.21-.78.33-1.15.33-.37 0-.7-.08-1-.24-.3-.16-.58-.37-.8-.63-.22-.26-.4-.5-.5-.72-.1-.22-.16-.45-.16-.68 0-.23.06-.48.18-.73.12-.25.28-.48.48-.68l.16-.16c.04-.04.06-.1.06-.15 0-.05-.02-.13-.06-.23-.04-.1-.4-.98-.55-1.43-.15-.45-.3-.9-.3-1.26 0-.36.1-.68.3-.98s.45-.5.75-.63c.3-.13.6-.13.85-.13.25 0 .5.03.75.09.25.06.5.16.7.3.2.14.38.3.5.5.12.2.2.45.2.7s-.06.5-.18.7c-.12.2-.28.4-.48.55l-.16.13c-.04.03-.06.08-.06.13 0 .05.02.1.06.13l1.35 1.35c.08.08.15.12.24.12.09 0 .17-.04.24-.12l1.12-1.12.45-.45c-1.27-1.45-3.12-2.3-5.1-2.3-4.14 0-7.5 3.36-7.5 7.5s3.36 7.5 7.5 7.5z"/></svg>
+            WhatsApp पर शेयर करें
+        </a>
+        <p id="share-counter"></p>
+        <div id="recharge-form">
+            <h3>बधाई हो!</h3>
+            <p>अब अपना मोबाइल नंबर दर्ज करें।</p>
+            <input type="tel" id="mobile-number" class="mobile-input" placeholder="अपना 10 अंकों का मोबाइल नंबर डालें" maxlength="10">
+            <button class="submit-button" id="submit-btn">रिचार्ज प्राप्त करें</button>
+        </div>
+    </div>
+    
+    <!-- ✨ बदलाव 3: ऐड के लिए नया डिब्बा और आपका कोड यहाँ डाला गया है ✨ -->
+    <div class="ad-container-bottom">
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '3bdd0b9d4e41f0b171031ab7459a46b1',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/3bdd0b9d4e41f0b171031ab7459a46b1/invoke.js"></script>
+    </div>
+
+    <script type="module">
+        // --- आपका बाकी का JavaScript कोड यहाँ है ---
+        // --- इसमें कोई बदलाव नहीं किया गया है ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-app.js";
+        import { getDatabase, ref, get, push, set } from "https://www.gstatic.com/firebasejs/9.15.0/firebase-database.js";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const firebaseConfig = {
+                apiKey: "AIzaSyDyiWLCGZ7-Py_Q5-9UWfu3SkV25fBFfXY",
+                authDomain: "basant-f6202.firebaseapp.com",
+                databaseURL: "https://basant-f6202-default-rtdb.firebaseio.com",
+                projectId: "basant-f6202",
+                storageBucket: "basant-f6202.appspot.com",
+                messagingSenderId: "389235784087",
+                appId: "1:389235784087:web:1806b5847f2125dd026cd2"
+            };
+            
+            const app = initializeApp(firebaseConfig);
+            const database = getDatabase(app);
+
+            const container = document.getElementById('main-container');
+            const offerHeadline = document.getElementById('offer-headline');
+            const offerInstruction = document.getElementById('offer-instruction');
+            const shareButton = document.getElementById('whatsapp-share-btn');
+            const shareCounter = document.getElementById('share-counter');
+            const rechargeForm = document.getElementById('recharge-form');
+            const submitBtn = document.getElementById('submit-btn');
+
+            let requiredClicks = 10;
+
+            async function loadContent() {
+                const configRef = ref(database, 'config');
+                try {
+                    const snapshot = await get(configRef);
+                    if (snapshot.exists()) {
+                        const config = snapshot.val();
+                        offerHeadline.textContent = config.headline || 'शानदार ऑफर!';
+                        offerInstruction.textContent = config.instruction || 'दोस्तों को शेयर करें और इनाम पाएं।';
+                        requiredClicks = config.requiredShares || 10;
+                        shareButton.style.display = 'inline-flex';
+                        initializeShareLogic();
+                    } else {
+                        offerHeadline.textContent = 'ऑफर अभी उपलब्ध नहीं है।';
+                    }
+                } catch (error) {
+                    console.error("Firebase से डेटा लाने में त्रुटि:", error);
+                    offerHeadline.textContent = 'पेज लोड करने में त्रुटि हुई।';
+                } finally {
+                    container.classList.add('loaded');
+                }
+            }
+
+            function initializeShareLogic() {
+                let clickCount = parseInt(localStorage.getItem('shareClickCount')) || 0;
+                function updateUI() {
+                    shareCounter.textContent = `आपने ${clickCount}/${requiredClicks} लोगों को शेयर किया है।`;
+                    if (clickCount >= requiredClicks) {
+                        rechargeForm.style.display = 'block';
+                        shareCounter.textContent = 'लक्ष्य पूरा हुआ! अब अपना नंबर डालें।';
+                        shareButton.classList.add('disabled');
+                    }
+                }
+                updateUI(); 
+                shareButton.addEventListener('click', () => {
+                    if (clickCount < requiredClicks) {
+                        clickCount++;
+                        localStorage.setItem('shareClickCount', clickCount);
+                        updateUI();
+                    }
+                    const message = encodeURIComponent(`${offerHeadline.textContent}! ${offerInstruction.textContent} अभी क्लिक करें: ${window.location.href}`);
+                    shareButton.href = `https://api.whatsapp.com/send?text=${message}`;
+                });
+            }
+            
+            submitBtn.addEventListener('click', () => {
+                const mobileInput = document.getElementById('mobile-number');
+                const mobileNumber = mobileInput.value;
+                if (mobileNumber.length === 10 && /^\d{10}$/.test(mobileNumber)) {
+                    
+                    const today = new Date();
+                    const year = today.getFullYear();
+                    const month = String(today.getMonth() + 1).padStart(2, '0');
+                    const day = String(today.getDate()).padStart(2, '0');
+                    const dateString = `${year}-${month}-${day}`;
+
+                    const numbersRef = ref(database, 'submittedNumbersByDate/' + dateString);
+                    const newNumberRef = push(numbersRef);
+                    set(newNumberRef, { 
+                        mobileNumber: mobileNumber, 
+                        timestamp: new Date().toISOString() 
+                    })
+                    .then(() => { 
+                        alert('धन्यवाद! 🙏\nआपका अनुरोध सफलतापूर्वक भेज दिया गया है।'); 
+                        mobileInput.value = ''; 
+                        rechargeForm.style.display = 'none'; 
+                    })
+                    .catch(err => alert("त्रुटि: कृपया पुनः प्रयास करें।"));
+                } else {
+                    alert("❌ कृपया एक मान्य 10-अंकीय मोबाइल नंबर दर्ज करें।");
+                }
+            });
+            
+            loadContent();
+        });
+    </script>
+</body>
+</html>
